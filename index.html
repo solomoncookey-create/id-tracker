@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capital Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--d:#0a1f44;--c:#1c4fa3;--gold:#d4a72c;--bg:#f2f5fa;--ink:#14243b;--mut:#5d6f86;--ln:#dde5ef;--ok:#12803c;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,Segoe UI,Arial,sans-serif}
+[hidden],.hidden{display:none!important}
+header{background:var(--d);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 5vw;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.word{font-weight:800;letter-spacing:.16em;font-size:18px}.word em{font-style:normal;color:var(--gold)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit;font-size:14px}
+nav button:hover{background:#ffffff1a}
+.v{max-width:1000px;margin:0 auto;padding:28px 16px 60px}
+#track{max-width:none;padding:0}.wrap{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+.hero{background:radial-gradient(1200px 400px at 80% -20%,#2a5cb8 0,transparent 60%),linear-gradient(160deg,#0a1f44,#12306b);color:#fff;padding:64px 16px 110px;text-align:center}
+.hero .eyebrow{color:var(--gold);font-weight:800;letter-spacing:.2em;font-size:12px;text-transform:uppercase;margin:0 0 10px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800;margin:0 auto 14px;max-width:760px}
+.hero .sub{color:#c8d6ee;max-width:620px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 6px 24px #0a1f4414}
+.search{margin-top:-56px;position:relative;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;padding:26px}
+h1,h2,h3{line-height:1.2;margin:0 0 10px}small{color:var(--mut);font-weight:400}
+form{display:grid;gap:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px;color:#2b3f5c}
+input,select,textarea{font:inherit;padding:11px 12px;border:1px solid #b9c8da;border-radius:10px;width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid #d4a72c55;border-color:var(--gold)}
+button.p{background:linear-gradient(135deg,#e0b73c,#b8871a);color:#0a1f44;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:800;cursor:pointer}
+button.p:hover{filter:brightness(1.06)}
+button.s{background:#fff;color:var(--c);border:1px solid var(--c);border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}
+.note{padding:11px 14px;border-radius:10px;background:#e8f0fb;color:var(--d)}.note.bad{background:#fdecea;color:var(--bad)}
+.badge{display:inline-block;background:#e3f4ea;color:var(--ok);font-weight:800;border-radius:999px;padding:3px 14px}.badge.red{background:#fdecea;color:var(--bad)}
+.steps{list-style:none;display:flex;padding:0;margin:26px 0 22px;overflow-x:auto;counter-reset:s}
+.steps li{flex:1;min-width:88px;text-align:center;font-size:12px;color:var(--mut);position:relative;padding-top:36px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#e3eaf3;color:var(--mut);font-weight:800;display:grid;place-items:center;z-index:1}
+.steps li::after{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:#e3eaf3}
+.steps li:first-child::after{display:none}
+.steps li.done::before{background:var(--ok);color:#fff}.steps li.done::after,.steps li.now::after{background:var(--ok)}
+.steps li.now{color:var(--ink);font-weight:800}.steps li.now::before{background:var(--gold);color:var(--d);box-shadow:0 0 0 5px #d4a72c44}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:0}
+dt{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}dd{margin:0;font-weight:600}
+.tl{list-style:none;padding:0;margin:0}.tl li{border-left:3px solid var(--gold);padding:2px 0 16px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--d)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.feats div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px}.feats b{display:block;color:var(--d);margin-bottom:4px}
+.feats span{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--ln);font-size:14px}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+footer{background:var(--d);color:#9fb3d6;text-align:center;padding:22px 16px;font-size:14px}footer b{color:#fff;letter-spacing:.12em}
+.about p{color:#33475f}.about .feats{margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.chips span{background:#eef3fa;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--d)}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rev{margin:0;border:1px solid var(--ln);border-radius:14px;padding:18px;display:grid;gap:8px;justify-items:start}
+.rev blockquote{margin:0;color:#33475f}.rev figcaption{display:grid}.stars{color:var(--gold);letter-spacing:2px}
+.ph{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.code{font:800 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;background:#eef3fa;border-radius:10px;padding:12px 16px;display:inline-block;margin:6px 0 14px}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 #d4a72caa;opacity:1}50%{box-shadow:0 0 0 14px #d4a72c00;opacity:.45}}
+.steps li.now::before,.dot,.tl li.new::before{animation:blink 1.2s ease-in-out infinite}
+.live{display:flex;align-items:center;gap:12px;background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;margin:14px 0}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--gold)}.live small{display:block}
+dl .wide{grid-column:1/-1}
+@keyframes blinkred{0%,100%{box-shadow:0 0 0 0 #b3261eaa;opacity:1}50%{box-shadow:0 0 0 14px #b3261e00;opacity:.5}}
+.map{height:380px;border-radius:14px;margin:18px 0;border:1px solid var(--ln);z-index:0}.country-marker-icon{background:transparent;border:0}.country-marker{display:block;width:22px;height:22px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0a1f44;animation:countryPulse 1.2s ease-in-out infinite}.country-marker.sender{background:#12803c}.country-marker.receiver{background:#d4a72c}@keyframes countryPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px #0a1f44,0 0 0 0 #d4a72c88;opacity:1}50%{transform:scale(.82);box-shadow:0 0 0 2px #0a1f44,0 0 0 12px #d4a72c00;opacity:.55}}
+.pin{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0a1f44}
+.pin.o{background:#12803c}.pin.d{background:#0a1f44}.pin.now{background:var(--gold);animation:blink 1.2s ease-in-out infinite}
+.pin.now.hold{background:var(--bad);animation:blinkred 1s ease-in-out infinite}
+.arrow{font-size:26px;line-height:24px;color:#0a1f44;text-align:center;text-shadow:0 0 4px #fff}.arrow span{display:inline-block}
+.holdbar{background:#fdecea;color:var(--bad);border:1px solid #f3b5b0;border-radius:12px;padding:12px 14px;margin:14px 0;font-weight:700}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#waybill{display:none}
+@media print{body>*:not(#waybill){display:none!important}#waybill{display:block!important;color:#000}
+.wb{border:2px solid #000;padding:20px;max-width:720px;margin:0 auto;font:14px/1.45 Arial,sans-serif}
+.wbh{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px;font-size:20px}
+.wbt{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.wbt .code{background:none;border:2px solid #000;font-size:26px}
+.qr{text-align:center}.qr svg{width:130px;height:130px}
+.wbg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wbg div{border:1px solid #000;padding:10px}.wbg h4{margin:0 0 4px;text-transform:uppercase;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.steps li.now::before,.dot,.tl li.new::before{animation:none}}
+@media(max-width:700px){.reviews{grid-template-columns:1fr}.g2,.search,.feats{grid-template-columns:1fr}.hero{padding-bottom:100px}}
+
+/* Capital Tracker homepage and company pages */
+.page-hero{position:relative;min-height:520px;display:grid;align-items:center;overflow:hidden;color:#fff;background:linear-gradient(90deg,rgba(5,20,45,.93),rgba(5,20,45,.52)),url("https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=2000&q=85") center/cover}
+.page-hero-inner{width:min(1120px,100%);margin:auto;padding:80px 24px 120px}.page-hero h1{font-size:clamp(38px,6vw,68px);max-width:760px;margin:12px 0 18px;line-height:1.04}.page-hero p{max-width:620px;color:#d9e4f3;font-size:18px}.eyebrow-light{color:#f0c64c;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:12px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.hero-actions a,.hero-actions button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:800;cursor:pointer}.hero-actions .gold{background:#e0b73c;color:#0a1f44}.hero-actions .outline{background:#ffffff18;color:#fff;border:1px solid #ffffff88}
+.content-wrap{width:min(1120px,100%);margin:auto;padding:66px 22px}.section-title{max-width:670px;margin-bottom:26px}.section-title .eyebrow-light{color:#a67a12}.section-title h2{font-size:clamp(28px,4vw,42px);color:var(--d);margin:7px 0 10px}.section-title p{color:var(--mut);margin:0}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service-card{overflow:hidden;background:#fff;border:1px solid var(--ln);border-radius:16px;box-shadow:0 8px 26px #0a1f4410}.service-card img{width:100%;height:190px;object-fit:cover;display:block}.service-copy{padding:20px}.service-copy h3{color:var(--d);margin-bottom:8px}.service-copy p{color:var(--mut);margin:0}.trust-band{background:#0a1f44;color:white}.trust-band .content-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;padding-top:34px;padding-bottom:34px}.trust-band strong{display:block;color:#f0c64c;font-size:30px}.trust-band span{font-size:13px;color:#d2deef}.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.about-layout img{width:100%;height:390px;object-fit:cover;border-radius:20px}.about-copy p{color:#455a73}.value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.value-grid article{padding:18px;background:#fff;border:1px solid var(--ln);border-radius:14px}.value-grid b{color:var(--d);display:block}.review-section{background:#eaf0f7}.review-section .content-wrap{padding-top:62px;padding-bottom:70px}.reviews{grid-template-columns:repeat(3,1fr)}.review-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#e6edf7}.review-note{color:#60738a;font-size:12px;margin-top:18px}.track-cta{background:linear-gradient(135deg,#102c5b,#1c4fa3);color:#fff;border-radius:20px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:20px}.track-cta h2{color:#fff}.track-cta p{color:#d8e4f5;margin-bottom:0}.subnav{display:flex;gap:8px}.subnav button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit}.subnav button:hover{background:#ffffff18}
+@media(max-width:760px){.service-grid,.reviews,.value-grid{grid-template-columns:1fr}.about-layout{grid-template-columns:1fr}.about-layout img{height:270px}.trust-band .content-wrap{grid-template-columns:repeat(2,1fr)}.page-hero{min-height:460px}.page-hero-inner{padding:64px 20px 96px}.track-cta{align-items:flex-start;flex-direction:column}}
+
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+</head><body>
+<header><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NjAiIGhlaWdodD0iNTYwIiB2aWV3Qm94PSIwIDAgNTYwIDU2MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiPjx0aXRsZSBpZD0idGl0bGUiPkNhcGl0YWwgVHJhY2tlciBjaXJjdWxhciB0cnVjayBhbmQgZ3Jvd3RoIGxvZ288L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5BIGNpcmN1bGFyIG5hdnkgYmFkZ2Ugd2l0aCBhIGdvbGQgY2FyZ28gdHJ1Y2sgYW5kIGFzY2VuZGluZyBweXJhbWlkIHJlcHJlc2VudGluZyBidXNpbmVzcyBncm93dGguPC9kZXNjPjxjaXJjbGUgY3g9IjI4MCIgY3k9IjI4MCIgcj0iMjY0IiBmaWxsPSIjMGExZjQ0Ii8+PGNpcmNsZSBjeD0iMjgwIiBjeT0iMjgwIiByPSIyNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UwYjczYyIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMjgwIiBjeT0iMjgwIiByPSIyMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4zNSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTExIDM0NGgzMzgiIHN0cm9rZT0iI2Q3ZTNmMyIgc3Ryb2tlLXdpZHRoPSI3IiBvcGFjaXR5PSIuOCIvPjxyZWN0IHg9IjExOSIgeT0iMjY3IiB3aWR0aD0iMTg4IiBoZWlnaHQ9IjczIiByeD0iOSIgZmlsbD0iIzFjNGZhMyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMzA3IDI5MWg2OWw0NCA0M3Y2SDMwN3oiIGZpbGw9IiNlMGI3M2MiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTTM0NSAyOTl2MzRoNThsLTMzLTM0eiIgZmlsbD0iI2Q5ZThmNCIgc3Ryb2tlPSIjMGExZjQ0IiBzdHJva2Utd2lkdGg9IjQiLz48Y2lyY2xlIGN4PSIxNzgiIGN5PSIzNDciIHI9IjIzIiBmaWxsPSIjMGExZjQ0IiBzdHJva2U9IiNlMGI3M2MiIHN0cm9rZS13aWR0aD0iOCIvPjxjaXJjbGUgY3g9IjE3OCIgY3k9IjM0NyIgcj0iOCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjM2NSIgY3k9IjM0NyIgcj0iMjMiIGZpbGw9IiMwYTFmNDQiIHN0cm9rZT0iI2UwYjczYyIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzY1IiBjeT0iMzQ3IiByPSI4IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTE0MyAyOTBoNDVtMTYgMGg0NCIgc3Ryb2tlPSIjZTBiNzNjIiBzdHJva2Utd2lkdGg9IjciLz48cGF0aCBkPSJNMjAzIDI0NmwzOS02MyA0MCA2M3oiIGZpbGw9IiNlMGI3M2MiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZD0iTTI1MiAyNDZsNDAtNjMgMzkgNjN6IiBmaWxsPSIjZjJjOTRjIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0zMDEgMjQ2bDQwLTYzIDQwIDYzeiIgZmlsbD0iI2UwYjczYyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjE2IDIyMGwyNi0zNyAyNyAzN20tMTcgMCA0MC02MyAzOSA2M20tMTcgMCA0MC02MyA0MCA2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTIwOCAxNzF2LThtNDktM3YtMTBtNTAgMTB2LTEzbTQ4IDEzdi0xMCIgc3Ryb2tlPSIjZTBiNzNjIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjAxIDE2NWw3LTcgNyA3bTQzLTcgNy03IDcgN200Mi0xIDctNyA3IDdtNDAgMSA3LTcgNyA3IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMGI3M2MiIHN0cm9rZS13aWR0aD0iNCIvPjwvZz48dGV4dCB4PSIyODAiIHk9IjQxNyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSI1Ij5DQVBJVEFMPC90ZXh0Pjx0ZXh0IHg9IjI4MCIgeT0iNDU5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZTBiNzNjIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjUiPlRSQUNLRVI8L3RleHQ+PHRleHQgeD0iMjgwIiB5PSI0OTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNkNWUwZjAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMiI+TU9WSU5HIENBUkdPIMK3IEdST1dJTkcgRk9SV0FSRDwvdGV4dD48L3N2Zz4NCg==" alt="Capital Tracker cargo and growth logo" width="42" height="42" style="width:42px;height:42px;object-fit:contain;flex:none"><span class="word">CAPITAL <em>TRACKER</em></span></div><nav>
+<div class="subnav"><button onclick="show('home')">Home</button><button onclick="show('services')">Services</button><button onclick="show('about')">About</button><button onclick="show('track')">Track</button></div>
+<button class="adm" onclick="show('admin')" hidden>Admin</button>
+<button id="authBtn" hidden>Admin login</button></nav></header>
+<main>
+
+<section id="home" class="v" style="max-width:none;padding:0">
+<div class="page-hero"><div class="page-hero-inner"><span class="eyebrow-light">Freight visibility made simple</span><h1>Your cargo journey, clearly tracked.</h1><p>Capital Tracker helps customers follow shipments from dispatch through transit and customs to delivery, with status updates and shipment details in one place.</p><div class="hero-actions"><button class="gold" onclick="show('track')">Track a shipment</button><button class="outline" onclick="show('services')">Explore our services</button></div></div></div>
+<div class="content-wrap"><div class="section-title"><span class="eyebrow-light">What we help move</span><h2>Freight support for every kind of shipment</h2><p>Choose a shipping option that fits your cargo, timing and destination. Track the progress through the Capital Tracker portal.</p></div><div class="service-grid">
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=80" alt="Cargo containers stacked aboard a freight ship"><div class="service-copy"><h3>Sea freight</h3><p>Plan space for larger consignments and container cargo moving between ports.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=80" alt="Passenger aircraft flying above the clouds"><div class="service-copy"><h3>Air cargo</h3><p>Move time-sensitive goods by air, with shipment milestones visible along the way.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1000&q=80" alt="Freight truck travelling on a highway"><div class="service-copy"><h3>Road transport</h3><p>Coordinate deliveries across cities and regions with clear location updates.</p></div></article>
+</div></div>
+<div class="trust-band"><div class="content-wrap"><div><strong>01</strong><span>One tracking reference</span></div><div><strong>24/7</strong><span>Online shipment lookup</span></div><div><strong>3</strong><span>Freight options showcased</span></div><div><strong>Clear</strong><span>Milestone-based updates</span></div></div></div>
+<div class="review-section"><div class="content-wrap"><div class="section-title"><span class="eyebrow-light">Customer experiences</span><h2>Helpful updates make a difference</h2><p>Examples of the kind of feedback the service aims to earn. Replace these sample stories with real customer-approved reviews before publishing.</p></div><div class="reviews">
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Lucía Martín"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“The shipment updates were easy to follow, and I knew what stage my order had reached without having to chase several contacts.”</blockquote><figcaption><b>Lucía Martín</b><small>Small business owner · Spain</small></figcaption></figure>
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Michael Carter"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“The tracking page made the route and latest status clear. It was straightforward to check the delivery progress.”</blockquote><figcaption><b>Michael Carter</b><small>Online retailer · United States</small></figcaption></figure>
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Camille Laurent"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“I appreciated seeing the shipment history in one place. The status steps helped me understand what was happening next.”</blockquote><figcaption><b>Camille Laurent</b><small>Importer · France</small></figcaption></figure>
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Javier Ruiz"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“The process felt organised, and the shipment reference was simple to share with my team.”</blockquote><figcaption><b>Javier Ruiz</b><small>Distributor · Spain</small></figcaption></figure>
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Jordan Brooks"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“Having the latest milestone and location together saved time when checking on incoming stock.”</blockquote><figcaption><b>Jordan Brooks</b><small>Business customer · United States</small></figcaption></figure>
+<figure class="rev"><img class="review-avatar" loading="lazy" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80" alt="Portrait representing Élodie Bernard"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“The shipment timeline was clear and useful. I could quickly see the recorded updates from dispatch onward.”</blockquote><figcaption><b>Élodie Bernard</b><small>Customer · France</small></figcaption></figure>
+</div><p class="review-note">The names, portraits and review text above are sample content for the design. Replace them with genuine reviews and approved customer photos before using them as testimonials.</p></div></div>
+<div class="content-wrap"><div class="track-cta"><div><h2>Need an update on a shipment?</h2><p>Enter your tracking ID and matching name to view its latest recorded milestones.</p></div><button class="p" onclick="show('track')">Open shipment tracking</button></div></div>
+</section>
+<section id="services" class="v hidden"><div class="content-wrap"><div class="section-title"><span class="eyebrow-light">Our services</span><h2>Choose the right way to move your cargo</h2><p>Capital Tracker brings shipment information together so customers can follow key hand-offs, customs progress and delivery status.</p></div><div class="service-grid">
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=1000&q=80" alt="Packages prepared for shipping"><div class="service-copy"><h3>Parcel delivery</h3><p>For personal and business parcels that need a clear reference and an easy-to-read tracking timeline.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1000&q=80" alt="Freight containers at a shipping terminal"><div class="service-copy"><h3>Ocean cargo</h3><p>Track container and consolidated freight through port handling, transit and arrival milestones.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1000&q=80" alt="Air cargo being transported"><div class="service-copy"><h3>Air shipments</h3><p>Follow air consignments through dispatch, transfer points, clearance and final delivery.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=80" alt="Delivery truck carrying freight"><div class="service-copy"><h3>Regional road freight</h3><p>Move goods between cities and distribution points with location and status notes recorded as they progress.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80" alt="Warehouse shelves with stored goods"><div class="service-copy"><h3>Handling and storage</h3><p>Keep customers informed when goods pass through a warehouse or transfer facility.</p></div></article>
+<article class="service-card"><img loading="lazy" src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1000&q=80" alt="Carefully packed goods ready for delivery"><div class="service-copy"><h3>Delivery coordination</h3><p>Share the final-mile progress and estimated delivery information in one tracking view.</p></div></article>
+</div></div><div class="content-wrap" style="padding-top:0"><div class="track-cta"><div><h2>Follow your cargo</h2><p>Use your shipment ID to see the available tracking details.</p></div><button class="p" onclick="show('track')">Track a shipment</button></div></div></section>
+<section id="about" class="v hidden"><div class="content-wrap"><div class="about-layout"><div class="about-copy"><span class="eyebrow-light">About Capital Tracker</span><h2 style="font-size:clamp(30px,4vw,44px);color:var(--d);margin:10px 0 16px">A clearer view of every shipment journey</h2><p>Capital Tracker is a shipment visibility service designed to make it easier for customers to follow their goods. A tracking ID connects each shipment to its recorded details, status updates and movement history.</p><p>From the moment a package is registered, the tracker can show its route, carrier, current milestone and any recorded customs update. Customers can use their tracking reference and matching name to check progress without needing to create an account.</p><p>Behind the tracking page, authorised administrators register shipments and add updates as cargo moves. This keeps the customer view simple while giving the operations team a place to maintain shipment information.</p><p>Our aim is to make shipment information easier to understand: clear status labels, useful timestamps and a history that helps customers know what has happened and what stage comes next.</p></div><img loading="lazy" src="https://images.unsplash.com/photo-1565891741441-64926e441838?auto=format&fit=crop&w=1200&q=85" alt="Logistics team coordinating freight shipments"></div><div class="value-grid"><article><b>Visibility</b><span>See recorded shipment milestones in one place.</span></article><article><b>Clear communication</b><span>Read status and location notes in straightforward language.</span></article><article><b>Customer access</b><span>Check a shipment with its tracking ID and matching name.</span></article></div></div></section>
+<section id="track" class="v hidden">
+<div class="hero"><p class="eyebrow">Shipment tracking</p><h1>Know exactly where your package is.</h1>
+<p class="sub">Enter your tracking ID and the sender or package name to see every step, from pickup through customs to delivery.</p></div>
+<div class="wrap">
+<form id="trackForm" class="card search">
+<label>Tracking ID<input id="tCode" placeholder="TRK-XXXXXXXX" required></label>
+<label>Sender name or package name<input id="tName" required></label>
+<button class="p">Track package</button></form>
+<p id="trackMsg" class="note" hidden></p>
+<div id="result"></div>
+<div class="feats"><div><b>Live status</b><span>Every update the moment it happens.</span></div>
+<div><b>Customs visibility</b><span>See inspection and clearance stages.</span></div>
+<div><b>Secure lookup</b><span>Needs the ID and a matching name.</span></div></div>
+</div></section>
+
+<section id="login" class="v hidden"><div class="card" style="max-width:440px;margin:auto">
+<h2>Admin sign in</h2>
+<form id="loginForm"><label>Email<input id="lEmail" type="email" required></label>
+<label>Password<input id="lPass" type="password" required></label><button class="p">Sign in</button></form>
+<p id="loginMsg" class="note" hidden></p></div></section>
+
+<section id="admin" class="v hidden">
+<div class="card" id="regDone" hidden><h2>Package registered</h2>
+<p class="note">Send this tracking ID to the customer. To see the package they enter it with the sender name or package name.</p>
+<div><span id="regCode" class="code"></span></div>
+<button id="copyId" class="p" type="button">Copy ID</button> <button id="copyMsg" class="s" type="button">Copy message for the customer</button></div>
+<div class="card"><h2>Register a package</h2><form id="pkgForm"><div class="g2"><label>Package name<input name="name" required></label>
+<label>Category<select name="category"><option>General goods</option><option>Electronics</option><option>Documents</option><option>Clothing</option><option>Food items</option><option>Machinery</option><option>Other</option></select></label></div>
+<label>Description<textarea name="description" rows="2"></textarea></label>
+<div class="g2"><label>Weight (kg)<input name="weight_kg" type="number" step="0.01" min="0.01" required></label>
+<label>Quantity<input name="quantity" type="number" min="1" value="1" required></label></div>
+<div class="g2"><label>Declared value<input name="declared_value" type="number" step="0.01" min="0"></label>
+<label>Currency<select name="currency"><option>USD</option><option>NGN</option><option>EUR</option><option>GBP</option></select></label></div>
+<div class="g2"><label>Sender name<input name="sender_name" required></label>
+<label>Receiver full name<input name="receiver_name" required></label></div>
+<div class="g2"><label>Receiver email<input name="receiver_email" type="email"></label>
+<label>Receiver phone<input name="receiver_phone"></label></div>
+<div class="g2"><label>From (city, country)<input name="origin" required></label>
+<label>To (city, country)<input name="destination" required></label></div>
+<div class="g2"><label>Date sent<input name="sent_date" id="rSent" type="date" required></label>
+<label>Delivery country<input name="delivery_country" required></label></div>
+<div class="g2"><label>House number<input name="delivery_house" required></label>
+<label>Street<input name="delivery_street" required></label></div>
+<div class="g2"><label>City / area<input name="delivery_city" required></label>
+<label>State / region<input name="delivery_state"></label></div>
+<label>Postcode<input name="delivery_postcode"></label>
+<div class="g2"><label>Carrier (the customer's choice)<select name="carrier" id="rCarrier"></select></label>
+<label>Estimated delivery date<input name="est_delivery" type="date"></label></div>
+<button class="p">Register package</button></form><p id="pkgMsg" class="note" hidden></p></div>
+<div class="card" id="updCard" hidden><h2 id="updTitle"></h2>
+<form id="updForm"><div class="g2">
+<label>Status<select id="uStatus"></select></label>
+<label>Customs stage<select id="uCustoms"></select></label></div>
+<label>Carrier<select id="uCarrier"></select></label>
+<label>Current location<input id="uLoc" placeholder="e.g. Apapa Port, Lagos" required></label>
+<label>Note<textarea id="uNote" rows="2"></textarea></label>
+<div><button class="p">Save update</button> <button type="button" class="s" onclick="$('updCard').hidden=true">Cancel</button></div></form></div>
+<p id="admMsg" class="note" hidden></p>
+<div class="card"><h2>All packages</h2><div class="tw"><table><thead><tr><th>Tracking ID</th><th>Package</th><th>Sender</th><th>Route</th><th>Carrier</th><th>Status</th><th></th></tr></thead><tbody id="admRows"></tbody></table></div></div></section>
+
+</main>
+<footer><b>CAPITAL TRACKER</b> &middot; Track every shipment from registration to delivery.</footer>
+<div id="waybill"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const db=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+const MAIN=["Registered","Received at origin","In transit","Arrived at hub","Customs clearance","Out for delivery","Delivered"];
+const ALL=[...MAIN,"Held or seized","Returned"], CUSTOMS=["","Pending","Under inspection","Cleared","Held"];
+const when=d=>new Date(d).toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+let me=null;
+
+function note(id,t,bad){const b=$(id);b.textContent=t||"";b.className="note"+(bad?" bad":"");b.hidden=!t}
+function show(v){document.querySelectorAll(".v").forEach(s=>s.classList.toggle("hidden",s.id!==v));if(v==="admin")loadAdmin()}
+
+/* ---- public tracking ---- */
+const CARRIERS={"Air & express parcel carriers":["UPS","DHL Express (DHL Group)","FedEx","SF Express"],"Freight forwarders & 3PLs":["Kuehne + Nagel","DSV","DHL Supply Chain & Global Forwarding","Sinotrans","Nippon Express"]};
+/* Edit the text below to match your organisation. Put real photos in an "images" folder and set photo:"images/name.jpg". */
+const ABOUT={title:"About Capital Tracker",text:["Capital Tracker is a shipment tracking and clearance monitoring service. We help individuals and businesses move goods across borders and keep them informed at every stage: collection, transit, customs clearance and delivery.","Our team works with leading global carriers and freight forwarders, and checks each consignment through the necessary processes before it reaches its destination. Our promise is simple: no customer should ever have to wonder where their goods are."],points:[["Transparent","Every update is recorded with its place and time."],["Careful","Goods are checked at each stage of the journey."],["Compliant","Customs and clearance steps are tracked openly."]]};
+const REVIEWS=[{name:"Amaka O.",role:"Importer, Lagos",text:"I could see my goods at every step, even during customs inspection. No more chasing for updates.",photo:""},
+{name:"Daniel K.",role:"Small business owner",text:"The tracking page is clear and the updates were quick. My shipment arrived exactly when they said.",photo:""},
+{name:"Sarah M.",role:"Online seller",text:"Professional and reliable. Customs clearance was explained in plain words.",photo:""}];
+const TONES=["#f1c9a5","#c68642","#8d5524"],SHIRTS=["#1c4fa3","#b8871a","#12803c"];
+const avatar=i=>`<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e6edf7"/><circle cx="32" cy="25" r="11" fill="${TONES[i%3]}"/><path d="M10 58c2-14 12-20 22-20s20 6 22 20a32 32 0 0 1-44 0z" fill="${SHIRTS[i%3]}"/></svg>`;
+const extra=()=>`<section class="card about"><h2>${esc(ABOUT.title)}</h2>${ABOUT.text.map(t=>`<p>${esc(t)}</p>`).join("")}
+<div class="feats">${ABOUT.points.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}</div>
+<p class="chips">${Object.values(CARRIERS).flat().map(c=>`<span>${esc(c)}</span>`).join("")}</p><small>Carrier names belong to their respective owners.</small></section>
+<section class="card"><h2>What our customers say</h2><div class="reviews">${REVIEWS.map((r,i)=>`<figure class="rev">${r.photo?`<img class="ph" src="${esc(r.photo)}" alt="">`:avatar(i)}<div class="stars" aria-label="5 stars">★★★★★</div><blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.name)}</b><small>${esc(r.role)}</small></figcaption></figure>`).join("")}</div></section>`;
+const holdState=p=>p.status==="Held or seized"||["Pending","Under inspection","Held"].includes(p.customs_stage||"");
+let map=null,lastPkg=null;
+async function drawMap(p){
+  const el=$("map");if(!el||!window.L)return;
+  if(map){map.remove();map=null}
+  const countryOf=value=>String(value||"").split(",").pop().trim();
+  const normalizeCountry=value=>{
+    const c=String(value||"").toLowerCase().replace(/[.]/g,"").trim();
+    return ({"us":"united states","usa":"united states","united states of america":"united states","uk":"united kingdom","great britain":"united kingdom","england":"united kingdom","ng":"nigeria"})[c]||c;
+  };
+  const senderCountry=countryOf(p.origin);
+  const receiverCountry=String(p.address?.country||p.delivery_country||countryOf(p.destination)).trim();
+  if(!senderCountry||!receiverCountry){el.innerHTML='<p class="note">Sender and receiver country information is missing for this shipment.</p>';return}
+  const sameCountry=normalizeCountry(senderCountry)===normalizeCountry(receiverCountry);
+  let senderPlace=senderCountry,receiverPlace=receiverCountry;
+  let senderLabel="Sender · "+senderCountry,receiverLabel="Receiver · "+receiverCountry;
+  if(sameCountry){
+    const originParts=String(p.origin||"").split(",").map(part=>part.trim()).filter(Boolean);
+    let senderState=p.origin_state||(originParts.length>=3?originParts[originParts.length-2]:"");
+    const receiverState=p.address?.state||p.delivery_state||"";
+    if(!senderState&&p.origin_lat!=null&&p.origin_lng!=null){
+      try{
+        const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=5&lat="+encodeURIComponent(p.origin_lat)+"&lon="+encodeURIComponent(p.origin_lng));
+        const j=await r.json();await sleep(1100);senderState=j.address?.state||j.address?.province||j.address?.region||"";
+      }catch{await sleep(1100)}
+    }
+    if(senderState){senderPlace=senderState+", "+senderCountry;senderLabel="Sender · "+senderState+", "+senderCountry}
+    else{senderPlace=p.origin||senderCountry;senderLabel="Sender · "+senderPlace}
+    if(receiverState){receiverPlace=receiverState+", "+receiverCountry;receiverLabel="Receiver · "+receiverState+", "+receiverCountry}
+    else{receiverPlace=p.destination||receiverCountry;receiverLabel="Receiver · "+receiverPlace}
+  }
+  el.innerHTML='<p class="note">Locating the sender and receiver '+(sameCountry?'states':'countries')+'...</p>';
+  const senderPoint=await geocode(senderPlace);
+  const receiverPoint=await geocode(receiverPlace);
+  if(!senderPoint||!receiverPoint){el.innerHTML='<p class="note">Could not locate one of the '+(sameCountry?'states':'countries')+'. Check the shipment location details.</p>';return}
+  const o=[senderPoint.lat,senderPoint.lng],d=[receiverPoint.lat,receiverPoint.lng];
+  map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer("https://basemap.queeniemella.cc/tiles/countries/{z}/{x}/{y}.png",{maxZoom:20,updateWhenIdle:true,keepBuffer:1,attribution:'© <a href="https://queeniemella.cc">queeniemella.cc</a> | © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  L.polyline([o,d],{color:"#d4a72c",weight:4,opacity:.95}).addTo(map);
+  L.marker(o,{icon:L.divIcon({className:"country-marker-icon",html:'<span class="country-marker sender"></span>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map).bindTooltip(senderLabel,{permanent:true,direction:"top",offset:[0,-12]});
+  L.marker(d,{icon:L.divIcon({className:"country-marker-icon",html:'<span class="country-marker receiver"></span>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map).bindTooltip(receiverLabel,{permanent:true,direction:"top",offset:[0,-12]});
+  if(Math.abs(o[0]-d[0])<0.01&&Math.abs(o[1]-d[1])<0.01)map.setView(o,sameCountry?6:4);else map.fitBounds([o,d],{padding:[55,55]});
+  setTimeout(()=>{if(map)map.invalidateSize()},200);
+}const fmtAddr=a=>[[a.house,a.street].filter(Boolean).join(" "),a.city,[a.state,a.postcode].filter(Boolean).join(" "),a.country].filter(Boolean).join(", ")||"-";
+function printWaybill(){
+  const p=lastPkg;if(!p)return;
+  const url=location.origin+location.pathname+"?id="+encodeURIComponent(p.code);
+  let qr="";try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag(4,0)}catch{}
+  const d=x=>x?new Date(x+"T00:00:00").toLocaleDateString(undefined,{dateStyle:"long"}):"-";
+  $("waybill").innerHTML=`<div class="wb"><div class="wbh"><b>CAPITAL TRACKER</b><span>WAYBILL</span></div>
+  <div class="wbt"><div><small>Tracking ID</small><div class="code">${esc(p.code)}</div><small>Date sent: ${esc(d(p.sent_date))}</small></div><div class="qr">${qr}<div><small>Scan to track</small></div></div></div>
+  <div class="wbg"><div><h4>Sender</h4>${esc(p.sender)}<br>${esc(p.origin)}</div>
+  <div><h4>Deliver to</h4>${esc(p.receiver)}<br>${esc(fmtAddr(p.address||{}))}</div>
+  <div><h4>Shipment</h4>${esc(p.name)}<br>${esc(p.category||"")} · ${esc(p.quantity)} item(s) · ${esc(p.weight_kg)} kg<br>Carrier: ${esc(p.carrier||"To be assigned")}</div>
+  <div><h4>Status</h4>${esc(p.status)}${p.customs_stage?" (Customs: "+esc(p.customs_stage)+")":""}<br>Est. delivery: ${esc(d(p.est_delivery))}</div></div>
+  <p><small>Printed ${new Date().toLocaleString()} · Track at ${esc(location.origin)}</small></p></div>`;
+  window.print()}
+function render(p){
+  const i=MAIN.indexOf(p.status),bad=i<0,last=p.events[0],a=p.address||{};
+  const loc=last?`<div class="live"><span class="dot"></span><div><b>Current location: ${esc(last.location||"Not updated yet")}</b><small>Updated ${when(last.at)}</small></div></div>`:"";
+  const addr=[[a.house,a.street].filter(Boolean).join(" "),a.city,[a.state,a.postcode].filter(Boolean).join(" "),a.country].filter(Boolean).join(", ")||"-";
+  const steps=MAIN.map((s,k)=>`<li class="${!bad&&k<i?"done":""}${!bad&&k===i?" now":""}">${s}</li>`).join("");
+  const ev=p.events.map((e,k)=>`<li class="${k===0?"new":""}"><b>${esc(e.status)}</b>${e.customs?" · Customs: "+esc(e.customs):""}<br><small>${esc(e.location||"")} · ${when(e.at)}</small>${e.note?"<br>"+esc(e.note):""}</li>`).join("");
+  return `<div class="card"><div class="rh"><h2>${esc(p.name)} <small>${esc(p.code)}</small></h2><button class="s" type="button" onclick="printWaybill()">Print waybill</button></div>
+  <p><span class="badge${bad?" red":""}">${esc(p.status)}</span>${p.customs_stage?" Customs: <b>"+esc(p.customs_stage)+"</b>":""}</p>
+  ${loc}${holdState(p)?`<div class="holdbar">ON HOLD: ${esc(p.customs_stage?"Customs "+p.customs_stage.toLowerCase():p.status)}${last&&last.location?" at "+esc(last.location):""}. Movement will resume once this is cleared.</div>`:""}<ol class="steps">${steps}</ol><div id="map" class="map"></div>
+  <dl><div><dt>Carrier</dt><dd>${esc(p.carrier||"To be assigned")}</dd></div><div><dt>Weight</dt><dd>${esc(p.weight_kg)} kg</dd></div><div><dt>Quantity</dt><dd>${esc(p.quantity)}</dd></div>
+  <div><dt>Category</dt><dd>${esc(p.category||"-")}</dd></div><div><dt>Route</dt><dd>${esc(p.origin)} → ${esc(p.destination)}</dd></div>
+  <div><dt>Sent by</dt><dd>${esc(p.sender)}</dd></div><div><dt>Date sent</dt><dd>${p.sent_date?esc(new Date(p.sent_date+"T00:00:00").toLocaleDateString(undefined,{dateStyle:"long"})):"-"}</dd></div><div><dt>Receiver</dt><dd>${esc(p.receiver)}</dd></div><div class="wide"><dt>Delivery address</dt><dd>${esc(addr)}</dd></div>
+  <div><dt>Estimated delivery</dt><dd>${p.est_delivery?esc(new Date(p.est_delivery+"T00:00:00").toLocaleDateString()):"-"}</dd></div></dl>
+  <h3 style="margin-top:20px">History</h3><ul class="tl">${ev}</ul></div>`+extra()}
+$("trackForm").onsubmit=async e=>{e.preventDefault();note("trackMsg","Searching...");$("result").innerHTML="";
+  const {data,error}=await db.rpc("track_package",{p_code:$("tCode").value,p_name:$("tName").value});
+  if(error)return note("trackMsg",error.message,1);
+  if(!data)return note("trackMsg","No package matches that ID and name. Check both and try again.",1);
+  note("trackMsg","");lastPkg=data;$("result").innerHTML=render(data);drawMap(data)};
+
+/* ---- admin sign-in ---- */
+async function refresh(){
+  const {data:{session}}=await db.auth.getSession();me=null;
+  if(session){const {data}=await db.from("profiles").select("*").eq("id",session.user.id).maybeSingle();me=data}
+  document.querySelectorAll(".adm").forEach(b=>b.hidden=!me?.is_admin);
+  $("authBtn").textContent=me?"Sign out":"Admin login";$("authBtn").hidden=!me}
+$("authBtn").onclick=async()=>{if(me){await db.auth.signOut();await refresh();show("track")}else show("login")};
+$("loginForm").onsubmit=async e=>{e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({email:$("lEmail").value,password:$("lPass").value});
+  if(error)return note("loginMsg",error.message,1);
+  await refresh();
+  if(!me?.is_admin){await db.auth.signOut();await refresh();return note("loginMsg","This account is not an admin.",1)}
+  note("loginMsg","");show("admin")};
+
+/* ---- admin ---- */
+const fillCarriers=(sel,blank)=>{sel.innerHTML=`<option value="">${blank}</option>`+Object.entries(CARRIERS).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(c=>`<option>${esc(c)}</option>`).join("")}</optgroup>`).join("")};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function geocode(...qs){for(const q of qs){if(!q||!q.trim())continue;
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q));const j=await r.json();await sleep(1100);if(j[0])return{lat:+j[0].lat,lng:+j[0].lon}}catch{}await sleep(1100)}return null}
+const today=()=>new Date().toISOString().slice(0,10);$("rSent").value=today();fillCarriers($("rCarrier"),"Choose carrier");fillCarriers($("uCarrier"),"(no carrier)");
+$("uStatus").innerHTML=ALL.map(s=>`<option>${s}</option>`).join("");
+$("uCustoms").innerHTML=CUSTOMS.map(s=>`<option value="${s}">${s||"(none)"}</option>`).join("");
+let upd=null,upCarrier="",lastMsg="";
+$("pkgForm").onsubmit=async e=>{e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  for(const k of ["weight_kg","quantity","declared_value"])f[k]=f[k]===""?null:Number(f[k]);
+  if(!f.est_delivery)f.est_delivery=null;if(!f.carrier)f.carrier=null;
+  note("pkgMsg","Locating the route on the map, please wait...");
+  const o=await geocode(f.origin),d=await geocode(`${f.delivery_house} ${f.delivery_street}, ${f.delivery_city}, ${f.delivery_country}`,`${f.delivery_city}, ${f.delivery_state}, ${f.delivery_country}`,f.destination);
+  Object.assign(f,{origin_lat:o?.lat??null,origin_lng:o?.lng??null,dest_lat:d?.lat??null,dest_lng:d?.lng??null});
+  const {data,error}=await db.from("packages").insert(f).select("tracking_code").single();
+  if(error)return note("pkgMsg",error.message,1);
+  note("pkgMsg",o&&d?"":"Saved, but the map could not find "+(o?"the delivery place":"the starting place")+". The route map stays hidden for this package.",!(o&&d));e.target.reset();$("rSent").value=today();$("regCode").textContent=data.tracking_code;
+  lastMsg=`Hello ${f.receiver_name}, your package "${f.name}" has been registered with Capital Tracker.\nTracking ID: ${data.tracking_code}\nTo track it, open ${location.origin} and enter the ID with the sender name: ${f.sender_name}.`;
+  $("regDone").hidden=false;$("regDone").scrollIntoView({behavior:"smooth"});loadAdmin()};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);note("admMsg","Copied.")}catch{note("admMsg","Could not copy. Select the text and copy it by hand.",1)}};
+$("copyId").onclick=()=>copy($("regCode").textContent);$("copyMsg").onclick=()=>copy(lastMsg);
+async function loadAdmin(){
+  const {data,error}=await db.from("packages").select("id,tracking_code,name,sender_name,origin,destination,status,carrier").order("created_at",{ascending:false});
+  if(error)return note("admMsg",error.message,1);
+  $("admRows").innerHTML=(data||[]).map(p=>`<tr><td><b>${esc(p.tracking_code)}</b></td><td>${esc(p.name)}</td><td>${esc(p.sender_name)}</td><td>${esc(p.origin)} → ${esc(p.destination)}</td><td>${esc(p.carrier||"-")}</td><td>${esc(p.status)}</td>
+  <td><button class="s" data-id="${esc(p.id)}" data-t="${esc(p.tracking_code+" · "+p.name)}" data-c="${esc(p.carrier||"")}">Update</button></td></tr>`).join("")||'<tr><td colspan="7">No packages yet.</td></tr>'}
+$("admRows").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;
+  upd=b.dataset.id;upCarrier=b.dataset.c;$("uCarrier").value=upCarrier;$("updTitle").textContent="Update "+b.dataset.t;$("updCard").hidden=false;$("updCard").scrollIntoView({behavior:"smooth"})};
+$("updForm").onsubmit=async e=>{e.preventDefault();
+  if($("uCarrier").value!==upCarrier){const r=await db.rpc("set_carrier",{p_package:upd,p_carrier:$("uCarrier").value});if(r.error)return note("admMsg",r.error.message,1)}
+  note("admMsg","Saving and locating the place on the map...");
+  const g=await geocode($("uLoc").value);
+  const {error}=await db.rpc("add_update",{p_package:upd,p_status:$("uStatus").value,p_customs:$("uCustoms").value,p_location:$("uLoc").value,p_note:$("uNote").value,p_lat:g?.lat??null,p_lng:g?.lng??null});
+  if(error)return note("admMsg",error.message,1);
+  note("admMsg",g?"Update saved. The customer will see it on the tracking page and map.":"Update saved, but that place was not found on the map, so the map marker did not move. Try a clearer place name.",!g);$("updCard").hidden=true;$("uLoc").value=$("uNote").value="";loadAdmin()};
+
+refresh(); if(new URLSearchParams(location.search).has("admin"))show("login"); const qid=new URLSearchParams(location.search).get("id");if(qid)$("tCode").value=qid;
+</script>
+<script src="map.js"></script>
+<script src="track.js"></script></body></html>
+
