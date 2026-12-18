@@ -20,7 +20,8 @@
   .res-about img{width:100%;height:300px;object-fit:cover;border-radius:16px}
   .res-about p{color:#455a73}
   .rev-where{color:var(--mut);font-size:13px}
-  @media(max-width:760px){.kpis,.info-grid,.res-about{grid-template-columns:1fr}.res-about img{height:220px}.track-hero{min-height:360px}}`;
+  .search{grid-template-columns:1fr auto!important}
+  @media(max-width:760px){.search{grid-template-columns:1fr!important}.kpis,.info-grid,.res-about{grid-template-columns:1fr}.res-about img{height:220px}.track-hero{min-height:360px}}`;
   document.head.appendChild(css);
 
   const logoSrc = () => { const i = document.querySelector("header .brand img"); return i ? i.src : ""; };
@@ -31,8 +32,16 @@
     hero.outerHTML = `<div class="page-hero track-hero" style="background:linear-gradient(90deg,rgba(5,20,45,.93),rgba(5,20,45,.55)),url('https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=2000&q=85') center/cover">
       <div class="page-hero-inner"><img class="hero-logo" src="${logoSrc()}" alt="Capital Tracker logo">
       <span class="eyebrow-light">Shipment tracking</span><h1>Know exactly where your shipment is.</h1>
-      <p>Enter your tracking ID and the sender or package name to see every step, from dispatch through customs to delivery.</p></div></div>`;
+      <p>Enter your tracking ID to see every step, from dispatch through customs to delivery.</p></div></div>`;
   }
+
+  /* the tracking ID is all a customer needs */
+  const nameLabel = $("tName") && $("tName").closest("label");
+  if (nameLabel) nameLabel.remove();
+  const goBtn = document.querySelector("#trackForm button");
+  if (goBtn) goBtn.textContent = "Track shipment";
+  const tile = [...document.querySelectorAll("#track .feats div")].find((d) => d.textContent.includes("Secure lookup"));
+  if (tile && tile.querySelector("span")) tile.querySelector("span").textContent = "Every shipment has its own private tracking ID.";
 
   /* ---------- customer reviews (sample content) ---------- */
   const U = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=160&q=80`;
@@ -89,8 +98,25 @@
       <ol class="steps">${steps}</ol><div id="map" class="map"></div>
       <div class="info-grid">
         <div class="info"><h4>Sender</h4><p><b>${esc(p.sender)}</b></p><p>Sent on ${esc(day(p.sent_date))}</p><p>From: ${esc(p.origin)}</p></div>
-        <div class="info"><h4>Receiver</h4><p><b>${esc(p.receiver)}</b></p><p>${esc(addr)}</p><p>To: ${esc(p.destination)}</p></div>
+        <div class="info"><h4>Receiver</h4><p><b>${esc(p.receiver)}</b></p><p>Email: ${esc(p.receiver_email || "-")}</p><p>Phone: ${esc(p.receiver_phone || "-")}</p><p>State: ${esc(a.state || "-")}</p><p>Country: ${esc(a.country || "-")}</p></div>
         <div class="info"><h4>Shipment</h4><p><b>${esc(p.name)}</b></p><p>${esc(p.category || "-")} · ${esc(p.quantity)} item(s)</p><p>${esc(p.weight_kg)} kg</p></div></div>
       <h3>History</h3><ul class="tl">${ev}</ul></div>` + aboutAndReviews();
   };
+
+  /* ---------- search with the tracking ID only ---------- */
+  $("trackForm").onsubmit = async (e) => {
+    e.preventDefault();
+    note("trackMsg", "Searching...");
+    $("result").innerHTML = "";
+    const { data, error } = await db.rpc("track_by_id", { p_code: $("tCode").value });
+    if (error) return note("trackMsg", error.message, 1);
+    if (!data) return note("trackMsg", "No shipment matches that tracking ID. Check it and try again.", 1);
+    note("trackMsg", "");
+    lastPkg = data;
+    $("result").innerHTML = render(data);
+    drawMap(data);
+    $("result").scrollIntoView({ behavior: "smooth" });
+  };
+  // a scanned QR code or shared link opens the tracking page and searches straight away
+  if ($("tCode").value) { show("track"); $("trackForm").onsubmit({ preventDefault() {} }); }
 })();
