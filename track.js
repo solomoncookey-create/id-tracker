@@ -119,4 +119,83 @@
   };
   // a scanned QR code or shared link opens the tracking page and searches straight away
   if ($("tCode").value) { show("track"); $("trackForm").onsubmit({ preventDefault() {} }); }
+
+  /* ---------- Home page: real moving numbers + delivery process ---------- */
+  (async function homeExtras() {
+    try {
+      const STEPS = [["Register", "Your shipment is registered and given a private tracking ID."],
+        ["Pickup & receiving", "The goods are collected and checked at the origin."],
+        ["In transit", "Your cargo moves by air, sea or road toward its destination."],
+        ["Customs clearance", "Inspection and clearance steps are recorded openly."],
+        ["Delivery", "The shipment arrives and is marked as delivered."]];
+
+      const s2 = document.createElement("style");
+      s2.textContent = `
+      .stats-band{background:#0b1530;color:#fff}.stats-band .content-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px;text-align:center;padding-top:70px;padding-bottom:70px}
+      .stat-num{display:block;font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.1}.stat-label{display:block;color:#9fb3d6;margin-top:6px}
+      .proc-eyebrow{color:#2f5be0;font-weight:800;letter-spacing:.18em;font-size:13px;text-transform:uppercase}
+      .proc-title{font-size:clamp(28px,4vw,42px);color:var(--d);margin:8px 0 34px;max-width:640px}
+      .proc{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+      .proc-line{position:absolute;top:29px;left:10%;right:10%;height:3px;background:#dbe4f0;overflow:hidden;border-radius:3px}
+      .proc-line::after{content:"";position:absolute;top:0;left:-90px;width:90px;height:3px;background:linear-gradient(90deg,transparent,#d4a72c);animation:runline 2.6s linear infinite}
+      @keyframes runline{to{left:100%}}
+      .step{position:relative;text-align:center}.step .n{width:58px;height:58px;border-radius:50%;background:var(--d);color:#f0c64c;font-weight:800;font-size:22px;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 0 0 6px #eaf0f7}
+      .step h3{font-size:18px;color:var(--d);margin-bottom:6px}.step p{margin:0;color:var(--mut);font-size:14px}
+      .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}
+      @media(max-width:900px){.stats-band .content-wrap{grid-template-columns:repeat(2,1fr)}.proc{grid-template-columns:1fr}.proc-line{display:none}}
+      @media(prefers-reduced-motion:reduce){.proc-line::after{animation:none}.reveal{opacity:1;transform:none;transition:none}}`;
+      document.head.appendChild(s2);
+
+      const proc = document.createElement("div");
+      proc.className = "content-wrap";
+      proc.innerHTML = '<span class="proc-eyebrow">Delivery process</span><h2 class="proc-title">From origin to destination in five simple steps</h2>' +
+        '<div class="proc"><div class="proc-line"></div>' + STEPS.map(([h, d], i) =>
+        `<div class="step reveal" style="transition-delay:${i * 120}ms"><div class="n">${i + 1}</div><h3>${esc(h)}</h3><p>${esc(d)}</p></div>`).join("") + "</div>";
+
+      const band = document.createElement("div");
+      band.className = "stats-band"; band.hidden = true;
+      const old = document.querySelector("#home .trust-band"), anchor = document.querySelector("#home .review-section");
+      if (old) { old.after(band); }
+      else if (anchor) { anchor.before(band); }
+      else { document.querySelector("#home").appendChild(band); }
+      band.after(proc);
+
+      const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const count = (el) => {
+        const to = +el.dataset.to, t0 = performance.now(), dur = 1800;
+        const tick = (t) => {
+          const k = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString();
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+      const watch = (els) => {
+        if ("IntersectionObserver" in window && !still) {
+          const io = new IntersectionObserver((list) => list.forEach((en) => {
+            if (!en.isIntersecting) return;
+            en.target.classList.add("in");
+            const num = en.target.querySelector(".stat-num"); if (num) count(num);
+            io.unobserve(en.target);
+          }), { threshold: 0.3 });
+          els.forEach((el) => io.observe(el));
+        } else {
+          els.forEach((el) => el.classList.add("in"));
+        }
+      };
+      watch([...document.querySelectorAll("#home .step")]);
+
+      /* the numbers come from your own packages, so nothing is made up */
+      const { data, error } = await db.rpc("site_stats");
+      if (error || !data) { console.warn("track.js: site_stats not available (run update6.sql)", error); return; }
+      const STATS = [[data.packages, "Packages Tracked"], [data.delivered, "Packages Delivered"], [data.countries, "Countries"], [data.on_the_way, "On the Way"]];
+      band.innerHTML = '<div class="content-wrap">' + STATS.map(([n, label]) =>
+        `<div class="reveal"><span class="stat-num" data-to="${Number(n) || 0}">${(Number(n) || 0).toLocaleString()}</span><span class="stat-label">${esc(label)}</span></div>`).join("") + "</div>";
+      band.hidden = false;
+      if (old) old.style.display = "none";
+      watch([...band.querySelectorAll(".reveal")]);
+    } catch (err) {
+      console.warn("track.js: the home page extras were not added", err);
+    }
+  })();
 })();
