@@ -175,6 +175,17 @@ dl .wide{grid-column:1/-1}
 <label>Current location<input id="uLoc" placeholder="e.g. Apapa Port, Lagos" required></label>
 <label>Note<textarea id="uNote" rows="2"></textarea></label>
 <div><button class="p">Save update</button> <button type="button" class="s" onclick="$('updCard').hidden=true">Cancel</button></div></form></div>
+<div class="card" id="editCard" hidden><h2>Edit package</h2>
+<form id="editForm">
+<div class="g2"><label>Package name<input name="name" required></label><label>Category<input name="category" required></label></div>
+<div class="g2"><label>Sender name<input name="sender_name" required></label><label>Receiver name<input name="receiver_name" required></label></div>
+<div class="g2"><label>From (city, country)<input name="origin" required></label><label>To (city, country)<input name="destination" required></label></div>
+<div class="g2"><label>Delivery city<input name="delivery_city" required></label><label>State / region<input name="delivery_state"></label></div>
+<label>Delivery country<input name="delivery_country" required></label>
+<div class="g2"><label>Weight (kg)<input name="weight_kg" type="number" step="0.01" min="0.01" required></label><label>Quantity<input name="quantity" type="number" min="1" required></label></div>
+<label>Description<textarea name="description" rows="2"></textarea></label>
+<div><button class="p">Save changes</button> <button type="button" class="s" id="cancelEdit">Cancel</button></div>
+</form><p id="editMsg" class="note" hidden></p></div>
 <p id="admMsg" class="note" hidden></p>
 <div class="card"><h2>All packages</h2><div class="tw"><table><thead><tr><th>Tracking ID</th><th>Package</th><th>Sender</th><th>Route</th><th>Carrier</th><th>Status</th><th></th></tr></thead><tbody id="admRows"></tbody></table></div></div></section>
 
@@ -324,13 +335,49 @@ $("pkgForm").onsubmit=async e=>{e.preventDefault();
   $("regDone").hidden=false;$("regDone").scrollIntoView({behavior:"smooth"});loadAdmin()};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);note("admMsg","Copied.")}catch{note("admMsg","Could not copy. Select the text and copy it by hand.",1)}};
 $("copyId").onclick=()=>copy($("regCode").textContent);$("copyMsg").onclick=()=>copy(lastMsg);
+let adminPackages=new Map(),editingPackage=null;
 async function loadAdmin(){
-  const {data,error}=await db.from("packages").select("id,tracking_code,name,sender_name,origin,destination,status,carrier").order("created_at",{ascending:false});
+  const {data,error}=await db.from("packages").select("*").order("created_at",{ascending:false});
   if(error)return note("admMsg",error.message,1);
+  adminPackages=new Map((data||[]).map(p=>[String(p.id),p]));
   $("admRows").innerHTML=(data||[]).map(p=>`<tr><td><b>${esc(p.tracking_code)}</b></td><td>${esc(p.name)}</td><td>${esc(p.sender_name)}</td><td>${esc(p.origin)} → ${esc(p.destination)}</td><td>${esc(p.carrier||"-")}</td><td>${esc(p.status)}</td>
-  <td><button class="s" data-id="${esc(p.id)}" data-t="${esc(p.tracking_code+" · "+p.name)}" data-c="${esc(p.carrier||"")}">Update</button></td></tr>`).join("")||'<tr><td colspan="7">No packages yet.</td></tr>'}
-$("admRows").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;
-  upd=b.dataset.id;upCarrier=b.dataset.c;$("uCarrier").value=upCarrier;$("updTitle").textContent="Update "+b.dataset.t;$("updCard").hidden=false;$("updCard").scrollIntoView({behavior:"smooth"})};
+  <td><button class="s" data-action="update" data-id="${esc(p.id)}">Update</button> <button class="s" data-action="edit" data-id="${esc(p.id)}">Edit</button> <button class="s" data-action="delete" data-id="${esc(p.id)}" style="color:#b3261e;border-color:#b3261e">Delete</button></td></tr>`).join("")||'<tr><td colspan="7">No packages yet.</td></tr>';
+}
+const editFields=["name","category","sender_name","receiver_name","origin","destination","delivery_city","delivery_state","delivery_country","weight_kg","quantity","description"];
+$("admRows").onclick=async e=>{
+  const b=e.target.closest("button[data-action]");if(!b)return;
+  const p=adminPackages.get(b.dataset.id);if(!p)return;
+  if(b.dataset.action==="update"){
+    upd=p.id;upCarrier=p.carrier||"";$("uCarrier").value=upCarrier;$("updTitle").textContent="Update "+p.tracking_code+" · "+p.name;$("updCard").hidden=false;$("updCard").scrollIntoView({behavior:"smooth"});return;
+  }
+  if(b.dataset.action==="edit"){
+    editingPackage=p;editFields.forEach(k=>$("editForm").elements.namedItem(k).value=p[k]??"");
+    note("editMsg","");$("editCard").hidden=false;$("editCard").scrollIntoView({behavior:"smooth"});return;
+  }
+  if(b.dataset.action==="delete"){
+    if(!confirm("Delete package "+p.tracking_code+"? This cannot be undone."))return;
+    b.disabled=true;
+    const {data,error}=await db.from("packages").delete().eq("id",p.id).select("id");
+    b.disabled=false;
+    if(error||!data?.length)return note("admMsg",error?.message||"The package could not be deleted.",1);
+    if(editingPackage?.id===p.id){editingPackage=null;$("editCard").hidden=true}
+    note("admMsg","Package deleted.");await loadAdmin();
+  }
+};
+$("cancelEdit").onclick=()=>{editingPackage=null;$("editCard").hidden=true};
+$("editForm").onsubmit=async e=>{
+  e.preventDefault();if(!editingPackage)return;
+  const p=editingPackage,f=Object.fromEntries(new FormData(e.target));
+  f.weight_kg=Number(f.weight_kg);f.quantity=Number(f.quantity);
+  const changedOrigin=f.origin!==p.origin;
+  const changedDestination=["destination","delivery_city","delivery_state","delivery_country"].some(k=>(f[k]||"")!==(p[k]||""));
+  note("editMsg","Saving changes...");
+  if(changedOrigin){const g=await geocode(f.origin);if(!g)return note("editMsg","Could not locate the new origin. Check it and try again.",1);f.origin_lat=g.lat;f.origin_lng=g.lng}
+  if(changedDestination){const g=await geocode([f.delivery_city,f.delivery_state,f.delivery_country].filter(Boolean).join(", "),f.destination);if(!g)return note("editMsg","Could not locate the new destination. Check it and try again.",1);f.dest_lat=g.lat;f.dest_lng=g.lng}
+  const {data,error}=await db.from("packages").update(f).eq("id",p.id).select("id");
+  if(error||!data?.length)return note("editMsg",error?.message||"The package could not be saved.",1);
+  editingPackage=null;$("editCard").hidden=true;note("admMsg","Package changes saved.");await loadAdmin();
+};
 $("updForm").onsubmit=async e=>{e.preventDefault();
   if($("uCarrier").value!==upCarrier){const r=await db.rpc("set_carrier",{p_package:upd,p_carrier:$("uCarrier").value});if(r.error)return note("admMsg",r.error.message,1)}
   note("admMsg","Saving and locating the place on the map...");

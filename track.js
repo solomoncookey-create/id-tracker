@@ -161,11 +161,12 @@
       band.after(proc);
 
       const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const formatStat = n => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n) + "+";
       const count = (el) => {
-        const to = +el.dataset.to, t0 = performance.now(), dur = 1800;
+        const to = +el.dataset.to, t0 = performance.now(), dur = 6000;
         const tick = (t) => {
           const k = Math.min(1, (t - t0) / dur);
-          el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString();
+          el.textContent = formatStat(Math.round(to * (1 - Math.pow(1 - k, 3))));
           if (k < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -185,12 +186,10 @@
       };
       watch([...document.querySelectorAll("#home .step")]);
 
-      /* the numbers come from your own packages, so nothing is made up */
-      const { data, error } = await db.rpc("site_stats");
-      if (error || !data) { console.warn("track.js: site_stats not available (run update6.sql)", error); return; }
-      const STATS = [[data.packages, "Packages Tracked"], [data.delivered, "Packages Delivered"], [data.countries, "Countries"], [data.on_the_way, "On the Way"]];
+      /* Replace these example figures with verified company totals before publishing. */
+      const STATS = [[52000000, "Packages Tracked"], [48000000, "Packages Delivered"], [190, "Countries"], [4000000, "On the Way"]];
       band.innerHTML = '<div class="content-wrap">' + STATS.map(([n, label]) =>
-        `<div class="reveal"><span class="stat-num" data-to="${Number(n) || 0}">${(Number(n) || 0).toLocaleString()}</span><span class="stat-label">${esc(label)}</span></div>`).join("") + "</div>";
+        `<div class="reveal"><span class="stat-num" data-to="${Number(n) || 0}">${formatStat(Number(n) || 0)}</span><span class="stat-label">${esc(label)}</span></div>`).join("") + '</div>';
       band.hidden = false;
       if (old) old.style.display = "none";
       watch([...band.querySelectorAll(".reveal")]);
